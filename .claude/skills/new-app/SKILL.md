@@ -16,13 +16,14 @@ The user is not a developer. Speak French, plain words. Do ONE step at a time. F
 
 ## 1. Rename
 - `package.json` `name`, `wrangler.jsonc` `name`, `supabase/config.jsonc` `project_id`, README title and intro, `nuxt.config.ts` app title if present.
+- `.claude/template.json`: `templateRepo` = the template this app was created from (`<his-org>/app-template`, ask if unsure) and `syncedCommit` = `git ls-remote https://github.com/<templateRepo>.git main` (first column). The `sync-harness` skill relies on it.
 - Search for leftover template markers: `grep -rn "app-template\|TODO(new-app)" --exclude-dir=node_modules .`
 - Commit on a branch `chore/bootstrap` (one commit per step is fine).
 
 ## 2. Supabase DEV project
 - Preferred: guide him in the dashboard (supabase.com → New project): organisation dédiée au dev (plan gratuit), nom `<slug>-dev`, region **West EU (Paris)** or Frankfurt, strong DB password saved in his password manager.
 - Ask him to copy the **Project ref** (from the URL `…/project/<ref>`) — not secret, he can paste it in the chat.
-- Put it in `.mcp.json` (replace the `<SUPABASE_DEV_PROJECT_REF>` placeholder). Tell him to restart the Code session so the Supabase MCP reconnects, then approve it.
+- Put it in `.mcp.json` (replace the `REPLACE_WITH_DEV_PROJECT_REF` placeholder in the Supabase URL). Tell him to restart the Code session so the Supabase MCP reconnects, then approve it.
 - Verify: Supabase MCP `list_tables` answers for this project.
 - Apply existing migrations to DEV with MCP `apply_migration` (in filename order), then `generate_typescript_types` and write them to the types file used by the project.
 
