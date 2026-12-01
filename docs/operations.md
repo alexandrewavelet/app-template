@@ -1,0 +1,48 @@
+# Exploitation
+
+> Tout ce qu'il faut pour faire tourner, déployer et dépanner l'application.
+
+## Environnements
+
+| Environnement | URL | Base de données | Déploiement |
+|---|---|---|---|
+| Local | http://localhost:3000 | Supabase **dev** | `npm run dev` |
+| Preview | URL Cloudflare générée par branche | Supabase **dev** | automatique à chaque push sur une branche |
+| Production | _à compléter_ | Supabase **prod** | automatique au merge sur `main` |
+
+## Variables d'environnement et secrets
+
+Les noms sont listés dans `.env.example`. Les valeurs ne sont **jamais** dans le code ni dans la doc.
+
+| Où | Contient |
+|---|---|
+| `.env` (PC local, rempli à la main) | valeurs du projet Supabase **dev** et clé API Claude de dev |
+| Cloudflare : variables de build + runtime | `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY` (valeurs **prod**, publiques par conception : la RLS protège les données) |
+| Cloudflare : secrets | `NUXT_SUPABASE_SECRET_KEY` (contourne la RLS, réservé aux tâches serveur), `NUXT_ANTHROPIC_API_KEY` |
+| GitHub : secrets de l'environnement `production` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROD_PROJECT_REF`, `SUPABASE_PROD_DB_PASSWORD` (migrations appliquées par `db-migrate.yml`) |
+
+## Tâches planifiées
+
+| Tâche | Horaire (heure de Paris) | Cron (UTC) | Rôle |
+|---|---|---|---|
+| `notes:daily-digest` (exemple, à supprimer) | 6h l'hiver / 7h l'été | `0 5 * * *` | Résumé quotidien des notes |
+
+Un cron se déclare à **deux endroits**, qui doivent rester identiques : `nuxt.config.ts` (`nitro.scheduledTasks`) et `wrangler.jsonc` (`triggers.crons`). Les horaires sont en UTC. En local, une tâche se lance à la main : `http://localhost:3000/_nitro/tasks/<nom>`.
+
+## Procédures
+
+### Mettre en production
+Merger la PR sur `main` (skill `ship`). Cloudflare déploie l'app, la CI applique les migrations sur la base prod.
+
+### Revenir en arrière
+- **App** : dans Cloudflare, revenir à la version précédente du Worker.
+- **Base de données** : jamais de modification à la main en prod. Écrire une migration corrective et la déployer.
+
+### Un incident
+1. Consulter les logs du Worker (Cloudflare, ou via le MCP Cloudflare).
+2. Chercher la référence d'erreur affichée à l'utilisateur dans les logs.
+3. Corriger sur une branche, PR, merge.
+
+## Plafonds et alertes
+- Plafond de dépense configuré dans la console Anthropic : _à compléter_.
+- Alertes de facturation Cloudflare : _à compléter_.
