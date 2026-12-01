@@ -9,7 +9,7 @@ Application créée à partir du **repo modèle** : Nuxt (écrans et logique), S
 Sur un PC Windows :
 
 - [Git for Windows](https://git-scm.com/download/win) (obligatoire, Claude Code s'en sert)
-- [Node.js 22 LTS](https://nodejs.org/)
+- [Node.js 26 LTS](https://nodejs.org/) (version « LTS » proposée sur le site)
 - Un projet Supabase **dev** (gratuit) et ses clés
 
 ## Installation
