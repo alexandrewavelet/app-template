@@ -31,7 +31,7 @@ Environments: local (`npm run dev`) → Supabase **dev** project · branch previ
 
 ## Architecture in one paragraph
 
-Modular monolith, hexagonal. Business code lives in `server/modules/<module>/domain` (pure TypeScript, no framework, no database, no external service) and `application` (use cases). `infrastructure` holds adapters (Supabase, external APIs, Claude API). `server/api` and `server/tasks` are thin: validate, authorize, call one use case. `app/` is UI only. Boundaries are enforced by ESLint. Copy the `notes` example module when creating a module. Details: `.claude/rules/architecture.md`.
+Modular monolith, hexagonal. Business code lives in `server/modules/<module>/domain` (pure TypeScript, no framework, no database, no external service) and `application` (use cases). `infrastructure` holds adapters (Supabase, external APIs, Claude API). `server/api` and `server/tasks` are thin: validate, authorize, call one use case. `app/` is UI only. Boundaries are enforced by ESLint. Copy the `notes` example module when creating a module. Authorization: every route starts with `requirePermission`; who can do what is defined once in `server/modules/access/domain/permissions.ts`. Details: `.claude/rules/architecture.md`, `.claude/rules/security.md`.
 
 ## Guardrails (non-negotiable)
 

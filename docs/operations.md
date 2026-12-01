@@ -43,6 +43,30 @@ Merger la PR sur `main` (skill `ship`). Cloudflare déploie l'app, la CI appliqu
 2. Chercher la référence d'erreur affichée à l'utilisateur dans les logs.
 3. Corriger sur une branche, PR, merge.
 
+## Rôles des utilisateurs
+
+Un compte créé reçoit automatiquement le rôle `member`. Les administrateurs sont nommés à la main.
+
+### Nommer le premier administrateur
+1. L'utilisateur se connecte une première fois à l'application (son compte est alors créé).
+2. Dans Supabase → **SQL Editor**, sur le bon projet (dev ou prod), exécuter en remplaçant l'email :
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'admin' from auth.users where email = 'prenom.nom@entreprise.fr'
+on conflict do nothing;
+```
+
+3. L'utilisateur recharge la page : les fonctions d'administration apparaissent.
+
+En **production**, c'est la seule manipulation directe autorisée dans la base, et elle se fait par une personne dans le tableau de bord Supabase, jamais par Claude. Les administrateurs suivants peuvent ensuite être nommés depuis l'application quand un écran de gestion des rôles existera.
+
+### Retirer un rôle
+```sql
+delete from public.user_roles
+where role = 'admin' and user_id = (select id from auth.users where email = 'prenom.nom@entreprise.fr');
+```
+
 ## Plafonds et alertes
 - Plafond de dépense configuré dans la console Anthropic : _à compléter_.
 - Alertes de facturation Cloudflare : _à compléter_.

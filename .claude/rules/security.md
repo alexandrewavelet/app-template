@@ -3,7 +3,11 @@
 Baseline: OWASP Top 10. A feature is not "secure" until it has been checked against this file.
 
 - **Never trust the client.** Validate every input server-side with Zod (body, query, params, headers, uploaded files), even if the UI validates too.
-- **Authentication and RBAC**: every `server/api` route checks the session and the user's role explicitly. Roles are stored server-side (database), never taken from the request. Default deny.
+- **Authentication and RBAC**: every `server/api` route starts with `requirePermission(event, '<area>:<action>')` (`server/shared/http/auth.ts`): 401 if not signed in, 403 if not allowed. `requireRole` exists, but prefer permissions. Default deny.
+  - Who can do what lives in ONE place: `server/modules/access/domain/permissions.ts` (`ROLES`, `PERMISSIONS`). Add business roles there and in the `public.app_role` enum (new migration).
+  - Roles are stored in `public.user_roles` and read server-side, never taken from the request, a cookie or the JWT payload sent by the browser. New accounts get `member`; admins are granted by hand (docs/operations.md).
+  - In RLS policies, use `(select public.has_role('<role>'))` for role-based access.
+  - Hiding a button with `useCurrentUser().can()` is UX, not security.
 - **RLS on every table** (see database rules). The browser never gets more rights than the logged-in user.
 - **Least privilege** everywhere: Supabase service-role key only in server code and only when RLS cannot express the need (justify in a comment); API tokens with minimal scopes.
 - **Injection**: Supabase query builder or parameterized SQL only. Never build SQL, shell commands or HTML from strings containing user data.

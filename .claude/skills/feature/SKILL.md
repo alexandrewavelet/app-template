@@ -13,6 +13,7 @@ Ask at most 2–3 questions per message, only what you cannot infer. Cover:
 - **Quoi** : ce qu'il doit pouvoir faire, en une phrase.
 - **Pourquoi** : le problème métier résolu.
 - **Exemple concret** avec de vraies données (un chantier, un appel d'offres réel).
+- **Qui a le droit de faire quoi** : quels rôles voient, créent, modifient, suppriment ? Un rôle nouveau (ex. « conducteur de travaux ») ? Default answer if he has no opinion: least privilege, admins manage.
 - **Ce qui ne doit pas arriver** (erreurs, accès interdits, cas limites).
 Reformulate the need in 3–5 lines and get his "oui" before planning.
 
@@ -32,9 +33,10 @@ Follow the architecture in `CLAUDE.md` and copy the `notes` module patterns:
 2. **Application** (`…/application`): one use case per action (command or query), depending on ports only. Test with in-memory adapters.
 3. **Infrastructure** (`…/infrastructure`): Supabase repositories, external API clients, Claude API adapter. Validate every external response with Zod.
 4. **Database**: any schema change goes through the `db-migration` skill.
-5. **API** (`server/api`): thin route — auth + role check, Zod validation of input, one use case call, mapped errors via the central handler.
-6. **UI**: through the `new-screen` skill.
-7. **Scheduled work**: through the `scheduled-job` skill.
+5. **Permissions**: add the new business permissions (`<area>:<action>`) and any new role to `server/modules/access/domain/permissions.ts` (+ a migration adding the role to `public.app_role`), with unit tests. Write the "who can do what" in `docs/business-rules.md`.
+6. **API** (`server/api`): thin route — `requirePermission(event, '<area>:<action>')` first, Zod validation of input, one use case call, mapped errors via the central handler.
+7. **UI**: through the `new-screen` skill.
+8. **Scheduled work**: through the `scheduled-job` skill.
 Commit after each green step (atomic, English message). Do not add unrequested features; if you see something worth doing, propose it, don't do it.
 
 ## 5. Verify for real

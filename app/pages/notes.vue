@@ -6,6 +6,8 @@ useSeoMeta({ title: 'Notes' })
 
 const toast = useToast()
 const { page, data, status, error, refresh, createNote } = useNotes()
+// UX only: hides the admin link for non-admins. The admin route checks the permission itself.
+const { can } = useCurrentUser()
 const saving = ref(false)
 const form = useTemplateRef('form')
 
@@ -45,12 +47,21 @@ async function onCreate(input: { title: string, body?: string }) {
       aria-labelledby="notes-title"
       aria-live="polite"
     >
-      <h1
-        id="notes-title"
-        class="mb-4 text-2xl font-bold"
-      >
-        Mes notes
-      </h1>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h1
+          id="notes-title"
+          class="text-2xl font-bold"
+        >
+          Mes notes
+        </h1>
+        <UButton
+          v-if="can('notes:read-all')"
+          to="/admin/notes"
+          variant="outline"
+          icon="i-lucide-shield"
+          label="Toutes les notes"
+        />
+      </div>
 
       <div
         v-if="status === 'pending'"

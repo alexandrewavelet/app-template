@@ -15,6 +15,7 @@ description: Use when creating or changing anything the user sees - a page, a li
 - The browser talks to **`server/api` routes only** for business data. Do not query Supabase tables directly from the client (except Supabase Auth helpers).
 - Fetch with `useFetch` / `$fetch`, typed from the route's return type.
 - Lists: server-side pagination (page + pageSize, max page size enforced server-side), sorting and filters as query params; show total count.
+- Role-dependent UI: `const { can } = useCurrentUser()` then `v-if="can('<area>:<action>')"` to hide what the user cannot use. This is **UX only**: the route must still call `requirePermission`. A page reached without the right role shows a friendly 403 state ("Accès réservé…"), like `app/pages/admin/notes.vue`.
 - Forms: one Zod schema shared between the form (UForm `:schema`, for instant feedback) and the API route (authoritative validation). Never trust client validation alone.
 
 ## 3. Every screen handles four states

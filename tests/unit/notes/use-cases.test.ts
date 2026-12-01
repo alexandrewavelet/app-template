@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { makeBuildDailyDigest } from '../../../server/modules/notes/application/build-daily-digest'
 import { makeCreateNote } from '../../../server/modules/notes/application/create-note'
+import { makeListAllNotes } from '../../../server/modules/notes/application/list-all-notes'
 import { makeListNotes } from '../../../server/modules/notes/application/list-notes'
 import { InMemoryNoteRepository } from '../../../server/modules/notes/infrastructure/in-memory-note-repository'
 import { MAX_PAGE_SIZE } from '../../../server/shared/kernel/pagination'
@@ -49,5 +50,17 @@ describe('notes use cases (with the in-memory adapter)', () => {
     const digest = await makeBuildDailyDigest({ notes, clock })()
 
     expect(digest.notesCreated).toBe(1)
+  })
+
+  it('lists every user\'s notes for the admin use case, newest first and paginated', async () => {
+    const createNote = makeCreateNote({ notes })
+    await createNote({ ownerId: 'u1', title: 'a' })
+    current = new Date('2026-12-01T11:00:00Z')
+    await createNote({ ownerId: 'u2', title: 'b' })
+
+    const page = await makeListAllNotes({ notes })({ page: { limit: 1 } })
+
+    expect(page.total).toBe(2)
+    expect(page.items.map(note => note.title)).toEqual(['b'])
   })
 })

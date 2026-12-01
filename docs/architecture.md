@@ -22,7 +22,23 @@ Principe : **le code métier ne dépend de rien de technique**. On peut changer 
 
 | Module | Rôle | Dépend de |
 |---|---|---|
-| `notes` | Exemple à copier, puis à supprimer | — |
+| `access` | Rôles et permissions : qui a le droit de faire quoi | — (utilisé par toutes les routes) |
+| `notes` | Exemple à copier, puis à supprimer | `access` (permissions) |
+
+## Contrôle des accès
+
+```
+Requête ──► route server/api ──► requirePermission(event, 'notes:read-all')
+                                    │ 1. utilisateur connecté ?          sinon 401
+                                    │ 2. rôles lus en base (user_roles)  jamais depuis la requête
+                                    │ 3. permission accordée ?           sinon 403
+                                    ▼
+                                 cas d'usage ──► Supabase, où la RLS revérifie (public.has_role)
+```
+
+- La **matrice des droits** est dans un seul fichier : `server/modules/access/domain/permissions.ts`.
+- Deux barrières indépendantes : la route vérifie la permission, la base vérifie les règles RLS. Une erreur dans l'une est rattrapée par l'autre.
+- L'interface masque ce que l'utilisateur ne peut pas faire (`useCurrentUser().can()`), mais c'est du confort : la sécurité est côté serveur.
 
 ## Services externes
 
