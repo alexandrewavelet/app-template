@@ -8,14 +8,20 @@ import { serverSupabaseClient } from '#supabase/server'
 import { useRuntimeConfig } from '#imports'
 import type { Database } from '../../app/types/database.types'
 import { systemClock } from './kernel/clock'
+import { makeGetAccess } from '../modules/access/application/get-access'
+import { SupabaseUserRoleRepository } from '../modules/access/infrastructure/supabase-user-role-repository'
 import { makeBuildDailyDigest } from '../modules/notes/application/build-daily-digest'
 import { makeCreateNote } from '../modules/notes/application/create-note'
+import { makeListAllNotes } from '../modules/notes/application/list-all-notes'
 import { makeListNotes } from '../modules/notes/application/list-notes'
 import { SupabaseNoteRepository } from '../modules/notes/infrastructure/supabase-note-repository'
 
 function buildUseCases(db: SupabaseClient<Database>) {
   const notes = new SupabaseNoteRepository(db)
+  const roles = new SupabaseUserRoleRepository(db)
   return {
+    getAccess: makeGetAccess({ roles }),
+    listAllNotes: makeListAllNotes({ notes }),
     listNotes: makeListNotes({ notes }),
     createNote: makeCreateNote({ notes }),
     buildDailyDigest: makeBuildDailyDigest({ notes, clock: systemClock }),

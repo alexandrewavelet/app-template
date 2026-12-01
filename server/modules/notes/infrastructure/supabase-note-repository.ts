@@ -28,6 +28,17 @@ export class SupabaseNoteRepository implements NoteRepository {
     return { items: data.map(toNote), total: count ?? 0, ...page }
   }
 
+  /** RLS still applies: only users with the admin role get other users' notes (policy notes_select_admin). */
+  async listAll(page: PageRequest): Promise<Page<Note>> {
+    const { data, count, error } = await this.db
+      .from('notes')
+      .select(COLUMNS, { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(page.offset, page.offset + page.limit - 1)
+    if (error) throw new DependencyError('Impossible de charger les notes.', { cause: error.code })
+    return { items: data.map(toNote), total: count ?? 0, ...page }
+  }
+
   async create(newNote: NewNote): Promise<Note> {
     const { data, error } = await this.db
       .from('notes')

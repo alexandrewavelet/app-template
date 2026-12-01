@@ -20,3 +20,8 @@ test('protected pages redirect to the login page', async ({ page }) => {
   await expect(page).toHaveURL(/\/login/)
   await expect(page.getByLabel('Email')).toBeVisible()
 })
+
+test('admin pages also require signing in', async ({ page }) => {
+  await page.goto('/admin/notes')
+  await expect(page).toHaveURL(/\/login/)
+})

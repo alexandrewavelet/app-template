@@ -15,6 +15,11 @@ export class InMemoryNoteRepository implements NoteRepository {
     return { items: owned.slice(page.offset, page.offset + page.limit), total: owned.length, ...page }
   }
 
+  async listAll(page: PageRequest): Promise<Page<Note>> {
+    const all = [...this.notes].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    return { items: all.slice(page.offset, page.offset + page.limit), total: all.length, ...page }
+  }
+
   async create(newNote: NewNote): Promise<Note> {
     const note: Note = { ...newNote, id: crypto.randomUUID(), createdAt: this.now() }
     this.notes.push(note)

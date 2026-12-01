@@ -1,6 +1,6 @@
 // Generated from the database schema. Do not edit by hand:
 // regenerate with `npm run db:types` after each migration (requires `npx supabase link` to the DEV project).
-// This initial version matches supabase/migrations/20261201000000_create_notes.sql.
+// This initial version matches the migrations in supabase/migrations up to 20261201000200.
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
@@ -31,10 +31,38 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          role: Database['public']['Enums']['app_role']
+          user_id: string
+        }
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          role: Database['public']['Enums']['app_role']
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
+          role?: Database['public']['Enums']['app_role']
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
-    Functions: { [_ in never]: never }
-    Enums: { [_ in never]: never }
+    Functions: {
+      has_role: {
+        Args: { required: Database['public']['Enums']['app_role'] }
+        Returns: boolean
+      }
+    }
+    Enums: {
+      app_role: 'admin' | 'member'
+    }
     CompositeTypes: { [_ in never]: never }
   }
 }
