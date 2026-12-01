@@ -1,6 +1,6 @@
 ---
 name: new-app
-description: Use when starting a brand-new application from this template repository, when the project still has template placeholders (app name, Supabase project_ref, Cloudflare setup), or to resume an unfinished setup. Triggers on "nouvelle app", "démarre une nouvelle app", "je démarre une nouvelle application", "initialise le projet", "configure le projet", "on reprend la mise en place", "premier déploiement", "mets l'app en ligne pour la première fois".
+description: Use when starting a brand-new application from this template repository, when the project still has template placeholders (app name, Supabase project_ref, Cloudflare setup), to resume an unfinished setup, or when the user wants to create another app while inside an existing one. Triggers on "nouvelle app", "démarre une nouvelle app", "crée une nouvelle app", "je veux une autre app", "je démarre une nouvelle application", "initialise le projet", "configure le projet", "on reprend la mise en place", "premier déploiement", "mets l'app en ligne pour la première fois".
 ---
 
 # New app setup wizard
@@ -15,9 +15,33 @@ Guide him from a fresh copy of the template to an app running locally, then onli
 - Setup spans several sessions. Progress lives in `docs/operations.md`, section `## Mise en place` (a checklist, committed). On every start: read it, tell him what is done and what comes next, resume there.
 - Steps 6–9 (production) can wait: offer to stop after step 5 and come back "quand tu seras prêt à mettre en ligne".
 
-## Step 0 · Starting point (no question to him)
-- `git status` clean, on `main`, `gh repo view` shows his repo (not `app-template`). `node -v` ≥ `.nvmrc`. `npm install` succeeds.
-- Create `chore/bootstrap`. The `## Mise en place` checklist in `docs/operations.md` tracks steps 1–9 (re-create it if missing). Commit after each step.
+## Step 0 · Where are we? (decide before touching anything)
+A Code session works inside **one folder**. Find out which case applies:
+
+| Case | How to tell | What to do |
+|---|---|---|
+| **A. Fresh copy of the template** | `gh repo view --json name` is not `app-template`, the `CLAUDE.md` app block still says `_to fill_`, and step 1 of `## Mise en place` is not ticked | Continue with the wizard below. |
+| **B. Setup in progress** | Some `## Mise en place` boxes ticked, not all, and he wants to continue this app | Resume at the first unticked step. |
+| **C. He wants a NEW app but this folder is another app** (setup started or finished) **or the template itself** | The app block is filled / boxes ticked / repo is `app-template`, and he says "nouvelle app", "une autre app"… | **Never modify this repo.** Create the new repo next to it (below), then stop. |
+
+If unsure between B and C, ask: « Tu veux continuer la mise en place de <nom de l'app actuelle>, ou créer une toute nouvelle app ? »
+
+### Case C · Create the new repo next to the current one
+1. Ask the new app's name; derive the slug (`carnet-chantiers`).
+2. Template and owner: read `templateRepo` in `.claude/template.json` (`<org>/app-template`); in the template itself, use its own `owner/name`. If empty, ask which GitHub organisation holds his template.
+3. Check the name is free: `gh repo view <org>/<slug>` must fail.
+4. Tell him what you will do and get his OK, then:
+   ```bash
+   gh repo create <org>/<slug> --private --template <org>/app-template
+   cd "$(dirname "$(git rev-parse --show-toplevel)")"   # the folder holding his apps, e.g. C:\Dev
+   gh repo clone <org>/<slug>                           # retry after a few seconds if GitHub is still generating it
+   ```
+5. Verify: `<parent>/<slug>/CLAUDE.md` exists and `git -C <parent>/<slug> log --oneline -1` works. Nothing changed in the current repo (`git status`).
+6. Tell him, in French: the new app is in `C:\Dev\<slug>`; open that folder in the Code tab (new session), then say « démarre une nouvelle app » — the wizard starts at step 1 there. Stop here: this session cannot work in the other folder.
+
+## Starting the wizard (cases A and B)
+- `git status` clean, on `main`, `node -v` ≥ `.nvmrc`, `npm install` succeeds.
+- Create (or switch to) `chore/bootstrap`. The `## Mise en place` checklist in `docs/operations.md` tracks steps 1–9 (re-create it if missing). Commit after each step.
 
 ## Step 1 · Cadrage (interview, 3 short rounds max)
 Ask a few questions per message, offer examples, accept "je ne sais pas encore":
