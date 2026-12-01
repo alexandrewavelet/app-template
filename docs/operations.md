@@ -2,6 +2,20 @@
 
 > Tout ce qu'il faut pour faire tourner, déployer et dépanner l'application.
 
+## Mise en place
+
+> Suivie par Claude avec le skill `new-app` (« démarre une nouvelle app », « on reprend la mise en place »). Cochée au fur et à mesure.
+
+- [ ] 1. Cadrage : fiche projet validée (à quoi sert l'app, utilisateurs, rôles, données, connexions prévues)
+- [ ] 2. Projet renommé
+- [ ] 3. Base de données Supabase **dev** créée et reliée
+- [ ] 4. Clés locales (`.env`) remplies, app lancée en local, compte créé
+- [ ] 5. Rôles et droits définis, premier administrateur nommé (dev)
+- [ ] 6. Console Anthropic : plafond de dépense et clés (si l'app utilise l'IA)
+- [ ] 7. Cloudflare relié au repo, variables et secrets de prod
+- [ ] 8. Base Supabase **prod** et secrets GitHub
+- [ ] 9. Première mise en ligne, administrateur nommé en prod
+
 ## Environnements
 
 | Environnement | URL | Base de données | Déploiement |

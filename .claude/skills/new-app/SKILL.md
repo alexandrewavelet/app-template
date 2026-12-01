@@ -1,65 +1,83 @@
 ---
 name: new-app
-description: Use when starting a brand-new application from this template repository, or when the project still has template placeholders (app name, Supabase project_ref, Cloudflare setup). Triggers on "nouvelle app", "je démarre une nouvelle application", "initialise le projet", "configure le projet", "premier déploiement", "mets l'app en ligne pour la première fois".
+description: Use when starting a brand-new application from this template repository, when the project still has template placeholders (app name, Supabase project_ref, Cloudflare setup), or to resume an unfinished setup. Triggers on "nouvelle app", "démarre une nouvelle app", "je démarre une nouvelle application", "initialise le projet", "configure le projet", "on reprend la mise en place", "premier déploiement", "mets l'app en ligne pour la première fois".
 ---
 
-# New app bootstrap
+# New app setup wizard
 
-Turn a fresh copy of the template into a running app: local dev, Supabase DEV, Cloudflare deploy, first smoke test.
+Guide him from a fresh copy of the template to an app running locally, then online. It is a conversation, not a script: he answers business questions, you do the technical work, and every dashboard action is a numbered list of clicks.
 
-The user is not a developer. Speak French, plain words. Do ONE step at a time. For every dashboard step, give numbered clicks, then STOP and wait for "c'est fait" before continuing. Never ask him to paste a secret into the chat: he pastes secrets himself into `.env` or into the dashboard. Never read `.env` (it is denied by permissions anyway).
+## How to run the wizard
+- French, plain words. **One step at a time**, never two dashboard steps in one message.
+- Start every message with where we are: `Étape 3/9 · Base de données de dev`.
+- Dashboard steps: numbered clicks, then STOP and wait for "c'est fait". If he is stuck, ask for a screenshot.
+- Secrets: he pastes them himself into `.env` or a dashboard. Never ask for a secret in the chat, never read `.env`. Non-secret identifiers (project ref, URLs, emails) are fine in the chat.
+- Setup spans several sessions. Progress lives in `docs/operations.md`, section `## Mise en place` (a checklist, committed). On every start: read it, tell him what is done and what comes next, resume there.
+- Steps 6–9 (production) can wait: offer to stop after step 5 and come back "quand tu seras prêt à mettre en ligne".
 
-## 0. Check the starting point
-- `git status` clean, on `main`, remote points to his GitHub repo (`gh repo view`).
-- `node -v` ≥ the version in `.nvmrc`; `npm install` succeeds.
-- Ask him in one message: the app's name (business words), who will use it, one sentence on what it is for. Derive a kebab-case slug (`suivi-chantiers`).
+## Step 0 · Starting point (no question to him)
+- `git status` clean, on `main`, `gh repo view` shows his repo (not `app-template`). `node -v` ≥ `.nvmrc`. `npm install` succeeds.
+- Create `chore/bootstrap`. The `## Mise en place` checklist in `docs/operations.md` tracks steps 1–9 (re-create it if missing). Commit after each step.
 
-## 1. Rename
-- `package.json` `name`, `wrangler.jsonc` `name`, `supabase/config.jsonc` `project_id`, README title and intro, `nuxt.config.ts` app title if present.
-- `.claude/template.json`: `templateRepo` = the template this app was created from (`<his-org>/app-template`, ask if unsure) and `syncedCommit` = `git ls-remote https://github.com/<templateRepo>.git main` (first column). The `sync-harness` skill relies on it.
-- Search for leftover template markers: `grep -rn "app-template\|TODO(new-app)" --exclude-dir=node_modules .`
-- Commit on a branch `chore/bootstrap` (one commit per step is fine).
+## Step 1 · Cadrage (interview, 3 short rounds max)
+Ask a few questions per message, offer examples, accept "je ne sais pas encore":
+1. **L'app** : son nom ; en une ou deux phrases, à quoi elle sert et quel problème elle règle.
+2. **Les utilisateurs** : qui va s'en servir (métiers, pas des noms), combien de personnes, sur ordinateur, sur téléphone au chantier, ou les deux.
+3. **Les rôles** : pour chaque type d'utilisateur, ce qu'il doit pouvoir faire et ce qu'il ne doit **pas** pouvoir faire. Qui administre (gère les comptes et les droits) ?
+4. **Les données principales** : les « objets » de l'app (chantiers, appels d'offres, fournisseurs…) en une ligne chacun.
+5. **Les connexions prévues** : outils externes (BOAMP, Kizeo, EBP…), tâches automatiques (« chaque matin… »), usage de l'IA. Only listed here, built later.
 
-## 2. Supabase DEV project
-- Preferred: guide him in the dashboard (supabase.com → New project): organisation dédiée au dev (plan gratuit), nom `<slug>-dev`, region **West EU (Paris)** or Frankfurt, strong DB password saved in his password manager.
-- Ask him to copy the **Project ref** (from the URL `…/project/<ref>`) — not secret, he can paste it in the chat.
-- Put it in `.mcp.json` (replace the `REPLACE_WITH_DEV_PROJECT_REF` placeholder in the Supabase URL). Tell him to restart the Code session so the Supabase MCP reconnects, then approve it.
-- Verify: Supabase MCP `list_tables` answers for this project.
-- Apply existing migrations to DEV with MCP `apply_migration` (in filename order), then `generate_typescript_types` and write them to the types file used by the project.
+Then write back a **fiche projet** (10–15 lines) and get his "oui". Write it to:
+- `CLAUDE.md` app block (name + 2–3 sentence business description, replacing the `_to fill_` line);
+- `README.md` title and intro;
+- `docs/business-rules.md` (users, roles in plain words; remove the `notes` example section);
+- `docs/architecture.md` (planned modules and external services, marked "prévu").
 
-## 3. Local secrets
-- Copy `.env.example` to `.env` (copy the file; do not open the result afterwards).
-- Tell him exactly which variable to fill and where to find each value (Supabase → Project Settings → API: URL, anon key, service role key; Anthropic console → API keys).
-- Remind: `.env` never goes to GitHub (it is gitignored; check `git check-ignore .env`).
-- Verify: `npm run dev`, open http://localhost:3000 with Playwright MCP, screenshot, the example `notes` page loads without error.
+## Step 2 · Rename
+- Slug in kebab-case from the name (`carnet-chantiers`). Update `package.json` `name`, `wrangler.jsonc` `name`, `supabase/config.jsonc` `project_id`, `nuxt.config.ts` app title if present.
+- `.claude/template.json`: `templateRepo` (`<his-org>/app-template`; ask if unsure) and `syncedCommit` = first column of `git ls-remote https://github.com/<templateRepo>.git main`. `sync-harness` relies on it.
+- `grep -rn "app-template\|TODO(new-app)" --exclude-dir=node_modules .` returns nothing relevant.
 
-## 4. Anthropic console
-- Guided clicks: console.anthropic.com → Billing → set a **monthly spend limit** (propose a small amount, e.g. 20–50 $) and an email alert. Create a dedicated API key named `<slug>-prod` and one `<slug>-dev`.
+## Step 3 · Supabase DEV
+- Clicks: supabase.com → New project → organisation for dev (free plan), name `<slug>-dev`, region **West EU (Paris)**, DB password generated and saved in his password manager.
+- He pastes the **Project ref** (URL `…/project/<ref>`). Replace `REPLACE_WITH_DEV_PROJECT_REF` in `.mcp.json`. Ask him to restart the Code session and approve the Supabase MCP; after the restart, resume from `## Mise en place`.
+- Verify `list_tables` answers. Apply every migration of `supabase/migrations/` with `apply_migration`, in filename order. Run `get_advisors` (security, performance) and report. Regenerate types (`generate_typescript_types`) into `app/types/database.types.ts`.
 
-## 5. Cloudflare Workers Builds
-- Guided clicks: Cloudflare dashboard → Workers & Pages → Create → Import a repository → GitHub → select the repo. Build command and deploy command as documented in `docs/operations.md`. Production branch `main`; enable preview deployments for other branches.
-- Secrets: Settings → Variables and Secrets → add each server-side variable from `.env.example` (type "Secret") with PROD values. Production must use the PROD Supabase project, never DEV.
-- Build variables (Settings → Build → Variables): `NUXT_PUBLIC_SUPABASE_URL` and `NUXT_PUBLIC_SUPABASE_KEY` with PROD values — Nuxt inlines public config at build time, so they must exist at build AND runtime.
-- Enable billing alerts (Notifications) on his Cloudflare account.
+## Step 4 · Local keys (`.env`)
+- `cp .env.example .env` (never open it afterwards). Tell him which value goes where, one line each:
+  - `NUXT_PUBLIC_SUPABASE_URL`: Supabase → Project Settings → Data API → Project URL.
+  - `NUXT_PUBLIC_SUPABASE_KEY`: Project Settings → API Keys → **publishable** key.
+  - `NUXT_SUPABASE_SECRET_KEY`: same page → **secret** key (server only, never shared).
+  - `NUXT_ANTHROPIC_API_KEY`: leave empty unless the app uses AI now (step 6).
+- `git check-ignore .env` must print `.env`.
+- `npm run dev`, open http://localhost:3000 with the Playwright MCP, screenshot. Ask him to open it too and **create his account** (sign up, confirm email).
 
-## 6. Supabase PROD + CI secrets
-- When he is ready for real data: create `<slug>-prod` (EU region, Pro plan recommended — explain: backups, no pause).
-- GitHub → repo Settings → Secrets and variables → Actions: add the secrets `.github/workflows/db-migrate.yml` expects (read the file and list them by name). He pastes values; you never see them.
-- Merge to `main` runs migrations on PROD through CI. Never apply migrations to PROD yourself.
+## Step 5 · Roles and first admin
+- From the step 1 roles, propose role slugs (`direction`, `conducteur_travaux`, `charge_appels_offres`…) and a permission matrix in a table (`<area>:<action>` → roles). Keep `admin`; keep `member` only if a "basic user" exists. Get his "oui".
+- New migration (`db-migration` skill): `alter type public.app_role add value '<role>';` per role. Update `ROLES` and `PERMISSIONS` in `server/modules/access/domain/permissions.ts` (remove the `notes:*` example permissions only when the `notes` module is removed) and their unit tests. Describe each role in `docs/business-rules.md`.
+- Apply the migration to DEV. Make **him** admin on DEV: `execute_sql` with the insert from `docs/operations.md` → "Nommer le premier administrateur", using his email. He reloads the app: admin features show.
+- `npm run check` passes. Offer to remove the `notes` example now or when the first real module exists.
 
-## 7. First deploy and smoke test
-- Open a PR from `chore/bootstrap` (`gh pr create`), wait for CI green (`gh pr checks --watch`), check the preview URL with Playwright MCP.
-- He merges (explain the button). Watch the deploy (Cloudflare MCP builds/observability). Open the production URL, screenshot, create and delete one test note.
+## Step 6 · Anthropic console (only if the app uses AI, else mark "plus tard")
+- Clicks: console.anthropic.com → Billing → monthly spend limit (propose 20–50 $) + email alert; API keys `<slug>-dev` (into his `.env`) and `<slug>-prod` (kept for step 7).
 
-## 8. Fill the docs
-- README: app purpose, users, how to run locally, how to test, how to deploy (French).
-- `docs/business-rules.md`: first rules he described. `docs/operations.md`: project refs (not secrets), URLs, where secrets live, who owns which account.
+## Step 7 · Cloudflare (first time online)
+- Clicks: Workers & Pages → Create → Import a repository → his GitHub repo. Build and deploy commands from `README.md` → "Mise en ligne". Production branch `main`, preview deployments on.
+- Variables: build AND runtime `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`; secrets `NUXT_SUPABASE_SECRET_KEY`, `NUXT_ANTHROPIC_API_KEY`. **PROD values** (step 8 project), never DEV.
+- Billing notifications on.
+
+## Step 8 · Supabase PROD + CI
+- Project `<slug>-prod`, EU region, **Pro plan** once real data arrives (explain: daily backups, never paused, about 25 $/month).
+- GitHub → Settings → Environments → `production` (optionally "required reviewers": him). Add the secrets listed in `.github/workflows/db-migrate.yml`, by name; he pastes the values.
+
+## Step 9 · First deploy
+- PR from `chore/bootstrap`, CI green (`gh pr checks --watch`), preview URL checked with Playwright MCP. He merges (explain the button). Watch the build and the `db-migrate` run.
+- On the production URL: he creates his account, then names himself admin **himself** in the Supabase PROD dashboard (SQL editor, query from `docs/operations.md`); Claude never runs SQL on prod. Screenshot of the prod app.
+- Fill `docs/operations.md`: URLs, project refs (not secrets), where each secret lives, who owns which account. Tick the last `## Mise en place` box.
 
 ## Done when
-- [ ] `npm run check` passes locally (actually run, output read).
-- [ ] Supabase MCP answers for the DEV project; migrations applied; types regenerated.
-- [ ] Local app loads (Playwright screenshot taken).
-- [ ] PR CI green; preview URL works; production URL works after merge (screenshots taken).
-- [ ] Spend limit set on Anthropic; billing alerts on Cloudflare (he confirmed).
-- [ ] No template placeholder left (`grep` returns nothing).
-- [ ] README and docs/operations.md filled in French.
+- [ ] Fiche projet validated and written to CLAUDE.md, README, docs.
+- [ ] Roles and permission matrix validated, migration applied on DEV, he is admin on DEV.
+- [ ] `npm run check` passes; local app loads (screenshot) — run in this session.
+- [ ] (When online) PR CI green, preview and production URLs work, he is admin on PROD, spend limit and billing alerts set.
+- [ ] No template placeholder left; `## Mise en place` checklist up to date.
