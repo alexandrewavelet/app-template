@@ -38,7 +38,7 @@ For the change just made, go through this list and update only what is affected:
 
 Write one when a choice is important, costly to reverse, or surprising (new external service, model choice, data model trade-off, integration by email instead of API…).
 
-- [ ] Copy `docs/adr/template.md` to `docs/adr/NNNN-short-title.md` (next number).
+- [ ] Copy `docs/adr/template.md` to `docs/adr/NNNN-short-title.md` (next number from `0100`: `0001`–`0099` are reserved for template ADRs synced by `sync-harness`).
 - [ ] Sections: Contexte, Décision, Alternatives envisagées, Conséquences.
 - [ ] Never rewrite an accepted ADR: supersede it with a new one and mark the old one "Remplacée par NNNN".
 
